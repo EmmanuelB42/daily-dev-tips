@@ -26,7 +26,12 @@ jobs:
         run: |
           base64 --decode meteo-flash-src.b64 | tar -xz
           test -f MeteoFlash/app/build.gradle
-          grep -q "versionCode 18" MeteoFlash/app/build.gradle
+      - name: Apply Meteo Flash v1.9 modifications
+        run: |
+          base64 --decode meteo-flash-v19-from18.patch.gz.b64 | gzip -d > /tmp/meteo19.patch
+          cd MeteoFlash
+          patch --batch -p1 < /tmp/meteo19.patch
+          grep -q "versionCode 19" app/build.gradle
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
@@ -39,7 +44,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: MeteoFlash-v1.8-debug-apk
+          name: MeteoFlash-v1.9-debug-apk
           path: MeteoFlash/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
