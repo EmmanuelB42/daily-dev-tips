@@ -5,6 +5,7 @@ on:
       - meteo-flash-apk-build-20261205
     paths:
       - meteo-flash-src.b64
+      - meteo-flash-v17.patch.gz.b64
       - .github/workflows/meteo-flash-android.yml
   workflow_dispatch:
 permissions:
@@ -26,6 +27,8 @@ jobs:
         run: |
           base64 --decode meteo-flash-src.b64 | tar -xz
           test -f MeteoFlash/app/build.gradle
+          base64 --decode meteo-flash-v17.patch.gz.b64 | gzip -dc | (cd MeteoFlash && patch --batch -p2)
+          grep -q "versionCode 17" MeteoFlash/app/build.gradle
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
@@ -38,7 +41,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: MeteoFlash-v1.6-debug-apk
+          name: MeteoFlash-v1.7-debug-apk
           path: MeteoFlash/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
