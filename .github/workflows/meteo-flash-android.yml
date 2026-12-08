@@ -32,6 +32,13 @@ jobs:
           cd MeteoFlash
           patch --batch -p1 < /tmp/meteo19.patch
           grep -q "versionCode 19" app/build.gradle
+      - name: Apply Meteo Flash v1.11 changes
+        run: |
+          base64 --decode meteo-flash-v111-from-v19.patch.xz.b64 | xz -d > /tmp/meteo111.patch
+          cd MeteoFlash
+          patch --batch -p2 < /tmp/meteo111.patch
+          grep -q "versionCode 21" app/build.gradle
+          test -f app/src/main/java/fr/meteo/flash/WeeklyTrendView.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
@@ -41,10 +48,13 @@ jobs:
           test -s "$APK"
           file "$APK"
           unzip -t "$APK" | tail -n 2
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: MeteoFlash-v1.9-debug-apk
+          name: MeteoFlash-v1.11-debug-apk
           path: MeteoFlash/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
