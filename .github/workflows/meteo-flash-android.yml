@@ -43,7 +43,9 @@ jobs:
         run: |
           base64 --decode meteo-flash-v112-from-v111.patch.xz.b64 | xz -d > /tmp/meteo112.patch
           cd MeteoFlash
-          patch --batch -p2 < /tmp/meteo112.patch
+          awk '/^diff -ruN base\\/MeteoFlash\\/app\\/build.gradle/{keep=1} keep{print}' /tmp/meteo112.patch > /tmp/meteo112-code.patch
+          test -s /tmp/meteo112-code.patch
+          patch --batch -p2 < /tmp/meteo112-code.patch
           grep -q "versionCode 22" app/build.gradle
           grep -q "RAIN_MAX_MM=40.0" app/src/main/java/fr/meteo/flash/WeatherGraphView.java
       - name: Build a signed debug APK
