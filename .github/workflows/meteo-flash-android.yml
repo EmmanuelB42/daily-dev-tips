@@ -80,6 +80,12 @@ jobs:
           patch --batch -p1 < /tmp/meteo114.patch
           grep -q "versionCode 24" app/build.gradle
           grep -q "344" app/src/main/java/fr/meteo/flash/MainActivity.java
+      - name: Apply smooth continuous curve draw-order fix
+        run: |
+          base64 --decode meteo-flash-v114-linefix.patch.xz.b64 | xz -d > /tmp/meteo114linefix.patch
+          cd MeteoFlash
+          patch --batch -p1 < /tmp/meteo114linefix.patch
+          grep -q 'drawFill' app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
