@@ -48,6 +48,13 @@ jobs:
           patch --batch -p2 < /tmp/meteo112-code.patch
           grep -q "versionCode 22" app/build.gradle
           grep -q "RAIN_MAX_MM=40.0" app/src/main/java/fr/meteo/flash/WeatherGraphView.java
+      - name: Apply Meteo Flash v1.13 dashboard changes
+        run: |
+          base64 --decode meteo-flash-v113-from-v112.patch.xz.b64 | xz -d > /tmp/meteo113.patch
+          cd MeteoFlash
+          patch --batch -p2 < /tmp/meteo113.patch
+          grep -q "versionCode 23" app/build.gradle
+          test -f app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
@@ -63,7 +70,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: MeteoFlash-v1.12-debug-apk
+          name: MeteoFlash-v1.13-debug-apk
           path: MeteoFlash/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
