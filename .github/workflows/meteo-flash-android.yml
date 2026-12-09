@@ -73,6 +73,13 @@ jobs:
           cd MeteoFlash
           patch --batch -p2 < /tmp/meteo113last.patch
           grep -q 'emoji(c,"☔"' app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
+      - name: Apply Meteo Flash v1.14 Poco X3 compact layout
+        run: |
+          base64 --decode meteo-flash-v114-from-v113.patch.xz.b64 | xz -d > /tmp/meteo114.patch
+          cd MeteoFlash
+          patch --batch -p1 < /tmp/meteo114.patch
+          grep -q "versionCode 24" app/build.gradle
+          grep -q "344" app/src/main/java/fr/meteo/flash/MainActivity.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
@@ -88,7 +95,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: MeteoFlash-v1.13-debug-apk
+          name: MeteoFlash-v1.14-debug-apk
           path: MeteoFlash/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
           if-no-files-found: error
