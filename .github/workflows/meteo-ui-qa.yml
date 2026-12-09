@@ -39,7 +39,10 @@ jobs:
             adb shell wm density 440
             adb install -r apk/app-debug.apk
             adb shell run-as fr.meteo.flash.preview24 mkdir -p shared_prefs
-            printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" '<map>' '<string name="city_0_name">Firminy</string>' '<long name="city_0_lat" value="4631584751168459375" />' '<long name="city_0_lon" value="4616512751328022233" />' '</map>' | adb shell run-as fr.meteo.flash.preview24 sh -c 'cat > shared_prefs/widget_config_v14.xml'
+            printf '%s\n' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>" '<map>' '<string name="city_0_name">Firminy</string>' '<long name="city_0_lat" value="4631584751168459375" />' '<long name="city_0_lon" value="4616512751328022233" />' '</map>' > meteo-widget.xml
+            adb push meteo-widget.xml /data/local/tmp/meteo-widget.xml
+            adb shell "cat /data/local/tmp/meteo-widget.xml | run-as fr.meteo.flash.preview24 tee shared_prefs/widget_config_v14.xml >/dev/null"
+            adb shell run-as fr.meteo.flash.preview24 cat shared_prefs/widget_config_v14.xml
             adb shell am start -n fr.meteo.flash.preview24/fr.meteo.flash.MainActivity
             sleep 35
             adb exec-out screencap -p > meteo-v114-emulator.png
