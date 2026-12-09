@@ -67,6 +67,12 @@ jobs:
           cd MeteoFlash
           patch --batch -p2 < /tmp/meteo113colors.patch
           grep -q 'rainColor(s.rain' app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
+      - name: Apply final v1.13 settings and umbrella polish
+        run: |
+          base64 --decode meteo-flash-v113-last.patch.xz.b64 | xz -d > /tmp/meteo113last.patch
+          cd MeteoFlash
+          patch --batch -p2 < /tmp/meteo113last.patch
+          grep -q 'emoji(c,"☔"' app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
