@@ -61,6 +61,12 @@ jobs:
           cd MeteoFlash
           patch --batch -p2 < /tmp/meteo113final.patch
           grep -q 'Météo Flash v1.13' app/src/main/AndroidManifest.xml
+      - name: Apply exact approved rain colors and irradiance labels
+        run: |
+          base64 --decode meteo-flash-v113-colors.patch.xz.b64 | xz -d > /tmp/meteo113colors.patch
+          cd MeteoFlash
+          patch --batch -p2 < /tmp/meteo113colors.patch
+          grep -q 'rainColor(s.rain' app/src/main/java/fr/meteo/flash/WeeklyWeatherCard.java
       - name: Build a signed debug APK
         working-directory: MeteoFlash
         run: gradle --no-daemon --console=plain :app:assembleDebug
